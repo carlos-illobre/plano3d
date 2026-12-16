@@ -42,6 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .dim{position:absolute;transform:translate(-50%,-50%);font-size:12px;background:#fff;color:#1b1a18;border:1px solid #2546d6;border-radius:4px;padding:0 4px;white-space:nowrap}
 #toolbar{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
 #toolbar button{background:var(--panel)}
+#toolbar button.on{background:var(--ink);color:var(--bg)}
 #hint{position:absolute;left:12px;bottom:12px;right:12px;font-size:13px;color:var(--mute);pointer-events:none}
 #hint span{background:var(--panel);padding:4px 8px;border-radius:6px;display:inline-block}
 #walkpad{position:absolute;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,48px);gap:6px}
