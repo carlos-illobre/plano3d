@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano 3D del departamento</title>
+<meta name="claude:search" content="Editor 3D de un departamento para probar distribuciones de muebles y decoración. Se dibujan los ambientes en un plano, se agregan puertas y ventanas, y se colocan, mueven y giran muebles desde un catálogo, con vista de plano, vista 3D y recorrido en primera persona. Funciona como un planificador de interiores o simulador de amoblamiento, con lista de compras y distribuciones guardadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#151412);--panel:light-dark(#ffffff,#1f1d1b);--ink:light-dark(#1b1a18,#efece7);
+--mute:light-dark(#6b6761,#a39e96);--line:light-dark(#dcd8d1,#34312d);--acc:#c8371e;--acc2:light-dark(#fbe9e5,#3a1d17);
+--field:light-dark(#f4f2ee,#2a2825)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:38px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.danger{color:var(--acc)}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:38px;padding:6px 8px;font-size:16px;width:100%}
+input[type=color]{padding:2px;width:46px;min-height:38px}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--acc)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:19px;font-weight:700;margin:0 6px 0 0;letter-spacing:-.01em}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.grow{flex:1}
+#layoutSel{width:auto;max-width:220px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;font-size:13px;line-height:1.2;color:#1b1a18;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl b{display:block;font-size:14px}
+.dim{position:absolute;transform:translate(-50%,-50%);font-size:12px;background:#fff;color:#1b1a18;border:1px solid #2546d6;border-radius:4px;padding:0 4px;white-space:nowrap}
+#toolbar{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+#toolbar button{background:var(--panel)}
+#hint{position:absolute;left:12px;bottom:12px;right:12px;font-size:13px;color:var(--mute);pointer-events:none}
+#hint span{background:var(--panel);padding:4px 8px;border-radius:6px;display:inline-block}
+#walkpad{position:absolute;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,48px);gap:6px}
+#walkpad button{min-height:48px;background:var(--panel);font-size:18px;padding:0}
+aside{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;border-bottom:2px solid transparent;min-height:44px;padding:0 4px}
+.tabs button.on{color:var(--ink);background:transparent;border-bottom-color:var(--acc);font-weight:700}
+.pane{overflow:auto;padding:14px;display:none}
+.pane.on{display:block}
+h2{font-size:15px;margin:16px 0 8px;font-weight:700}
+h2:first-child{margin-top:0}
+.cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cat button{text-align:left;min-height:52px;padding:6px 10px;line-height:1.2;display:flex;flex-direction:column;justify-content:center}
+.cat small{color:var(--mute);font-size:12px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:13px;color:var(--mute)}
+label>input,label>select{margin-top:3px;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.swatches{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 10px}
+.swatches button{width:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.warn{background:var(--acc2);color:var(--acc);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
+.muted{color:var(--mute);font-size:13px}
+.empty{color:var(--mute);padding:20px 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--field)}
+.total{font-size:26px;font-weight:700;margin:6px 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100% - 24px))}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 10px;font-size:18px}
+dialog textarea{min-height:180px;font-family:ui-monospace,monospace;font-size:13px}
+dialog img{max-width:100%;border-radius:8px;display:block}
+@media(max-width:760px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44vh}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ header h1{font-size:16px;width:100%}
+ #layoutSel{max-width:150px}
+ .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Plano 3D del departamento</h1>
+ <div class="seg" role="group" aria-label="Vista">
+  <button id="vPlan">Plano</button><button id="v3d">3D</button><button id="vWalk">Recorrido</button>
+ </div>
+ <div class="seg" role="group" aria-label="Deshacer">
+  <button id="undo" title="Deshacer (Ctrl+Z)">Deshacer</button><button id="redo" title="Rehacer (Ctrl+Y)" class="hide-s">Rehacer</button>
+ </div>
+ <span class="grow"></span>
+ <select id="layoutSel" aria-label="Distribución"></select>
+ <button id="shot">Foto</button>
+</header>
+<main>
+ <div id="stage">
+  <div id="labels"></div>
+  <div id="toolbar"></div>
+  <div id="hint"><span id="hintText">Cargando el motor 3D…</span></div>
+  <div id="walkpad">
+   <span></span><button data-k="f" aria-label="Avanzar">↑</button><span></span>
+   <button data-k="l" aria-label="Izquierda">←</button><button data-k="b" aria-label="Retroceder">↓</button><button data-k="r" aria-label="Derecha">→</button>
+  </div>
+ </div>
+ <aside>
+  <div class="tabs" role="tablist">
+   <button data-tab="cat" class="on">Muebles</button><button data-tab="prop">Propiedades</button><button data-tab="list">Lista</button><button data-tab="proj">Proyecto</button>
+  </div>
+  <div id="p-cat" class="pane on"></div>
+  <div id="p-prop" class="pane"></div>
+  <div id="p-list" class="pane"></div>
+  <div id="p-proj" class="pane">
+   <h2>Distribuciones</h2>
+   <p class="muted">Guardá varias versiones del mismo depto y compará. Se guardan en este navegador.</p>
+   <div class="btns"><button id="lDup" class="pri">Duplicar actual</button><button id="lRen">Renombrar</button><button id="lDel" class="danger">Borrar</button></div>
+   <div class="btns"><button id="lNewEmpty">Depto vacío nuevo</button><button id="lSample">Ejemplo de 52 m²</button></div>
+   <h2>Paredes y vista</h2>
+   <div class="row">
+    <label>Altura de paredes (m)<input id="sWallH" type="number" step="0.05" min="2" max="4"></label>
+    <label>Espesor (cm)<input id="sWallT" type="number" step="1" min="5" max="40"></label>
+   </div>
+   <label>Color de paredes</label>
+   <div class="swatches" id="wallSw"></div>
+   <div class="btns" style="flex-direction:column;gap:10px">
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sLow"> Paredes recortadas en 3D (ver adentro mejor)</label>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sSnap"> Ajustar a grilla de 5 cm y a paredes</label>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="sLbl"> Mostrar nombres y medidas</label>
+   </div>
+   <h2>Copia de seguridad</h2>
+   <p class="muted">Exportá el proyecto como texto para guardarlo o pasarlo a otra compu.</p>
+   <div class="btns"><button id="exp">Exportar</button><button id="imp">Importar</button></div>
+   <h2>Cómo se usa</h2>
+   <p class="muted">En <b>Plano</b> arrastrá ambientes para moverlos, sus bordes para cambiar medidas, y puertas o ventanas a lo largo de la pared. Agregá muebles desde la pestaña Muebles y arrastralos en cualquier vista. Teclas: R gira 90°, Q/E giran 15°, Supr borra, Ctrl+D duplica, flechas mueven 1 cm (con Shift 10 cm). En <b>Recorrido</b> caminá con W A S D o las flechas y mirá arrastrando.</p>
+  </div>
+ </aside>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
