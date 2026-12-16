@@ -2,6 +2,8 @@
 
 Aplicación web para probar distribuciones de muebles y decoración en un modelo 3D del departamento.
 
+**Abrila acá:** https://carlos-illobre.github.io/plano3d/
+
 - **Plano:** armá los ambientes con sus medidas y agregá puertas, ventanas y aberturas.
 - **3D:** girá alrededor del depto para ver cómo queda.
 - **Recorrido:** caminá por adentro con W A S D o los botones de flecha.
